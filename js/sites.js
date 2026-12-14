@@ -65,7 +65,7 @@ const PAGES = {
   },
 
   'www.midnight-radio.net/forgotten': {
-    site: 'Midnight Radio 97.3', title: 'Forgotten broadcasts',
+    site: 'Midnight Radio 97.3', title: 'Forgotten broadcasts'  ,
     setsFlag: 'knows_archive',
     html: `
       <h1>Forgotten broadcasts</h1>
