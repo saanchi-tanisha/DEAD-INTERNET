@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DEAD INTERNET</title>
+  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <div class="titlebar">
+      <span>Dead Browser 2.0</span>
+      <span id="clock"></span>
+    </div>
+
+    <div class="tabstrip">
+      <div id="tabs"></div>
+      <button id="newtab" title="New tab (Alt+N)">+</button>
+    </div>
+
+    <div class="toolbar">
+      <button id="back" title="Back (Alt+Left)" disabled>◀</button>
+      <button id="forward" title="Forward (Alt+Right)" disabled>▶</button>
+      <button id="home" title="Start page">⌂</button>
+      <input id="address" type="text" spellcheck="false" placeholder="type an address, e.g. www.midnight-radio.net">
+      <button id="go">Go</button>
+      <button id="star" title="Bookmark (Alt+B)">☆</button>
+      <input id="search" type="text" spellcheck="false" placeholder="search visited pages ( / )">
+    </div>
+
+    <div class="body">
+      <aside>
+        <h3>Menu</h3>
+        <div class="menu">
+          <a data-go="www.deadinternet.home">Start page</a>
+          <a data-go="www.deadinternet.history">History</a>
+          <a data-go="www.deadinternet.achievements">Achievements</a>
+        </div>
+        <h3>Bookmarks</h3>
+        <div id="bookmarks"></div>
+        <h3>Progress</h3>
+        <div id="stats"></div>
+        <button id="save-page">Save this page</button>
+        <button id="sound">Sound: on</button>
+        <button id="reset">Erase this internet</button>
+      </aside>
+      <main id="viewport"></main>
+    </div>
+
+    <div class="statusbar" id="status">Ready</div>
+  </div>
+
+  <script src="js/state.js"></script>
+  <script src="js/sites.js"></script>
+  <script src="js/browser.js"></script>
+  <script src="js/apps.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
