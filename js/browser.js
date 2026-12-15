@@ -224,7 +224,7 @@ function updateButtons() {
   starBtn.textContent = tb.addr && isBookmarked(tb.addr) ? '★' : '☆';
 }
 
-// ---------- drawing ----------
+// ------- drawing -------
 function draw(addr) {
   clearPageTimers();
   const page = PAGES[addr];
