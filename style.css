@@ -280,7 +280,7 @@ table.whois th, table.whois td {
 }
 table.whois th { width: 150px; background: #eef; }
 
-/* ---------- ACHIEVEMENTS & HISTORY ---------- */
+/* -------- ACHIEVEMENTS & HISTORY ------- */
 .ach {
   border: 1px dashed #999;
   padding: 6px 10px;
