@@ -1,7 +1,7 @@
 const TUNER_MIN = 880;
 const TUNER_MAX = 1080;
 const TUNER_TARGET = 973;
-const TUNER_LOCK_RANGE = 3;   // within 0.3 MHz locks the signal
+const TUNER_LOCK_RANGE = 3;   
 
 const TUNER_BROADCAST = [
   'Midnight Radio, 97.3. Good evening.',
@@ -36,9 +36,9 @@ function wireTuner() {
   const W = canvas.width;
   const H = canvas.height;
 
-  let intensity = 1;     // 1 = pure static, 0 = clear
+  let intensity = 1;
   let locked = false;
-  let revealed = false;  // the broadcast only plays once per visit
+  let revealed = false;  
   let t = 0;
 
   const paint = () => {
@@ -108,7 +108,7 @@ function wireTuner() {
   addTimer(setInterval(paint, 60));
 }
 
-// ---------- WHOIS LOOKUP ----------
+// ---------- WHOIS ----------
 const WHOIS = {
   'midnight-radio.net': {
     registrant: 'M. Vance',
@@ -194,7 +194,7 @@ function wireWhois() {
   });
 }
 
-// ---------- ECHO CAFE (CHATBOT) ----------
+// ---------- ECHO CAFE ----------
 const CAFE_RULES = [
   { match: /\b(hi|hello|hey)\b/, reply: 'Welcome to Echo Cafe. The coffee is always hot, and nobody ever leaves.', flag: null },
   { match: /\b(tape|tapes|archive)\b/, reply: 'The tapes are sealed. Whoever knows the year we went quiet, and where we were tuned, can open them.', flag: 'cafe_chatted' },
@@ -257,3 +257,128 @@ function wireCafe() {
   });
 }
 
+// ---------- GUESTBOOK ----------
+function guestbookHtml(page) {
+  const entries = getGuestbook();
+
+  const dana = hasFlag('signed_guestbook')
+    ? `<div class="post"><b>Dana</b> <i>just now</i>
+         <p>Oh. Hi. I thought nobody still signed this. The cafe down the road was Alex's.
+            If you want to know who is really talking to you, look up who runs it.</p>
+       </div>`
+    : '';
+
+  const list = entries.map(en => `
+      <div class="gb-entry">
+        <b>${escapeHtml(en.name)}</b> <i>${escapeHtml(en.date)}</i>
+        <p>${escapeHtml(en.msg)}</p>
+      </div>`).join('') || '<p><i>Nobody has signed this yet.</i></p>';
+
+  return `
+    ${page.html}
+    ${dana}
+    ${list}
+    <h3>Sign the guestbook</h3>
+    <form id="gbform">
+      <input id="gbname" maxlength="20" placeholder="name">
+      <textarea id="gbmsg" maxlength="200" placeholder="say something"></textarea>
+      <button type="submit">Sign</button>
+    </form>`;
+}
+
+function wireGuestbook() {
+  const form = document.getElementById('gbform');
+  if (!form) return;
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const name = document.getElementById('gbname').value.trim() || 'anonymous';
+    const msg = document.getElementById('gbmsg').value.trim();
+    if (!msg) return;
+
+    addGuestbook({ name, msg, date: new Date().toLocaleDateString() });
+    beep(660, 0.08);
+    setFlag('signed_guestbook');
+    draw(currentTab().addr);
+  });
+}
+
+// ---------- FORUM THREADS----------
+const GHOST_REPLIES = [
+  'you are not the first to say that.',
+  'we all tried that. we all got the same answer.',
+  'nice to see a new name here. they never stay long.',
+  'the cafe remembers everyone who types the word tape.'
+];
+
+function threadHtml(addr, page) {
+  const mine = getPosts().filter(p => p.thread === addr);
+  const list = mine.map(p => `
+      <div class="post">
+        <b>${escapeHtml(p.name)}</b> <i>${escapeHtml(p.date)}</i>
+        <p>${escapeHtml(p.msg)}</p>
+      </div>`).join('');
+
+  return `
+    ${page.html}
+    ${list}
+    <h3>Reply</h3>
+    <form id="threadform">
+      <input id="thname" maxlength="20" placeholder="name">
+      <textarea id="thmsg" maxlength="300" placeholder="your reply"></textarea>
+      <button type="submit">Post reply</button>
+    </form>`;
+}
+
+function wireThread(addr) {
+  const form = document.getElementById('threadform');
+  if (!form) return;
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const name = document.getElementById('thname').value.trim() || 'anonymous';
+    const msg = document.getElementById('thmsg').value.trim();
+    if (!msg) return;
+
+    addPost({ thread: addr, name, msg, date: new Date().toLocaleDateString() });
+    beep(700, 0.06);
+    draw(addr);
+
+    addTimer(setTimeout(() => {
+      if (currentTab().addr !== addr) return;
+      const reply = GHOST_REPLIES[msg.length % GHOST_REPLIES.length];
+      addPost({ thread: addr, name: 'ghost_user_4471', msg: reply, date: new Date().toLocaleDateString() });
+      draw(addr);
+    }, 1200));
+  });
+}
+
+// ---------- HISTORY ----------
+function historyHtml() {
+  const list = [...state.history].reverse().slice(0, 60);
+  if (!list.length) return '<p><i>Nothing yet. Go somewhere.</i></p>';
+
+  return '<ul class="history">' + list.map(h => {
+    const p = PAGES[h.addr];
+    const when = new Date(h.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return `<li><a data-go="${escapeHtml(h.addr)}">${escapeHtml(p ? p.title : h.addr)}</a> <i>${when}</i></li>`;
+  }).join('') + '</ul>';
+}
+
+// ---------- ACHIEVEMENTS ----------
+function achievementsHtml() {
+  const ids = Object.keys(ACHIEVEMENTS);
+  const got = ids.filter(id => state.achievements[id]).length;
+
+  const rows = ids.map(id => {
+    const a = ACHIEVEMENTS[id];
+    const ok = !!state.achievements[id];
+    return `
+      <div class="ach ${ok ? 'got' : ''}">
+        <b>${ok ? '★ ' + escapeHtml(a.title) : '??? locked'}</b>
+        <p>${ok ? escapeHtml(a.desc) : 'Keep exploring.'}</p>
+      </div>`;
+  }).join('');
+
+  return `<p>${got} / ${ids.length} unlocked</p>${rows}`;
+}
