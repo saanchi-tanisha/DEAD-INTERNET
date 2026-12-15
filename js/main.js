@@ -12,7 +12,7 @@ function toggleSound() {
   updateSoundButton();
 }
 
-// Downloads the visible page as a .txt file
+// Downloads the visible page as a .txt file..
 function savePage() {
   const addr = currentTab().addr;
   const name = (PAGES[addr] ? PAGES[addr].title : 'page')
@@ -60,7 +60,7 @@ function init() {
     if (e.key === 'Enter') runSearch(searchBox.value);
   });
 
-  // Keyboard shortcuts
+  // Keyboard shortcuts for the user
   document.addEventListener('keydown', e => {
     const k = e.key.toLowerCase();
     const typing = ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName);
