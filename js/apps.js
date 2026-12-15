@@ -1,0 +1,259 @@
+const TUNER_MIN = 880;
+const TUNER_MAX = 1080;
+const TUNER_TARGET = 973;
+const TUNER_LOCK_RANGE = 3;   // within 0.3 MHz locks the signal
+
+const TUNER_BROADCAST = [
+  'Midnight Radio, 97.3. Good evening.',
+  'We have been broadcasting from the same room since 1994.',
+  'If you are hearing this, the tapes are still running.',
+  'We will be here all night. We always are.',
+  'Whoever keeps the tapes should remember the year we went quiet, and where we were tuned.'
+];
+
+function tunerHtml() {
+  return `
+    <div class="tuner">
+      <p class="tuner-help">Turn the dial slowly. Listen for the signal.</p>
+      <canvas id="static-canvas" width="420" height="90"></canvas>
+      <div id="freq" class="freq">88.0 MHz</div>
+      <input id="dial" type="range" min="${TUNER_MIN}" max="${TUNER_MAX}" step="1" value="${TUNER_MIN}">
+      <div class="scale"><span>88</span><span>98</span><span>108</span></div>
+      <p id="signal" class="signal">static</p>
+      <div id="broadcast" class="broadcast"></div>
+    </div>`;
+}
+
+function wireTuner() {
+  const canvas = document.getElementById('static-canvas');
+  const dial = document.getElementById('dial');
+  if (!canvas || !dial) return;
+
+  const freqEl = document.getElementById('freq');
+  const signalEl = document.getElementById('signal');
+  const broadcastEl = document.getElementById('broadcast');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+
+  let intensity = 1;     // 1 = pure static, 0 = clear
+  let locked = false;
+  let revealed = false;  // the broadcast only plays once per visit
+  let t = 0;
+
+  const paint = () => {
+    t++;
+    ctx.clearRect(0, 0, W, H);
+
+    if (locked) {
+      ctx.strokeStyle = '#7fff9a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 3) {
+        const y = H / 2 + Math.sin((x + t * 4) / 16) * (H * 0.28);
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    } else if (intensity > 0.02) {
+      const img = ctx.createImageData(W, H);
+      const d = img.data;
+      const alpha = Math.round(intensity * 255);
+      for (let i = 0; i < d.length; i += 4) {
+        const v = Math.random() * 255;
+        d[i] = v;
+        d[i + 1] = v;
+        d[i + 2] = v;
+        d[i + 3] = alpha;
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+  };
+
+  const reveal = () => {
+    if (revealed) return;
+    revealed = true;
+    TUNER_BROADCAST.forEach((line, i) => {
+      addTimer(setTimeout(() => {
+        const p = document.createElement('p');
+        p.textContent = line;
+        broadcastEl.appendChild(p);
+      }, 900 * (i + 1)));
+    });
+  };
+
+  const update = () => {
+    const v = Number(dial.value);
+    const dist = Math.abs(v - TUNER_TARGET);
+    freqEl.textContent = (v / 10).toFixed(1) + ' MHz';
+    locked = dist <= TUNER_LOCK_RANGE;
+    intensity = Math.min(1, dist / 60);
+
+    if (locked) {
+      signalEl.textContent = 'LOCK: 97.3 MHz';
+      signalEl.className = 'signal locked';
+      setFlag('tuned_in');
+      reveal();
+    } else if (dist <= 15) {
+      signalEl.textContent = 'signal growing...';
+      signalEl.className = 'signal near';
+    } else {
+      signalEl.textContent = 'static';
+      signalEl.className = 'signal';
+    }
+  };
+
+  dial.addEventListener('input', update);
+  update();
+  addTimer(setInterval(paint, 60));
+}
+
+// ---------- WHOIS LOOKUP ----------
+const WHOIS = {
+  'midnight-radio.net': {
+    registrant: 'M. Vance',
+    created: '1994',
+    status: 'Renewed every year until 1998. Then nobody renewed it. Then someone did.',
+    admin: 'wren_77'
+  },
+  'deadboards.net': {
+    registrant: 'tuner_kid',
+    created: '2001',
+    status: 'Last renewed 2003.',
+    admin: 'tuner_kid'
+  },
+  'signal-archive.org': {
+    registrant: 'Signal Archive Trust',
+    created: '1999',
+    status: 'Active. Access codes are set by the archivist.',
+    admin: 'archivist'
+  },
+  'echo-cafe.com': {
+    registrant: 'A. Mercer',
+    created: '1998',
+    status: 'Active. The admin panel is at www.echo-cafe.com/admin. The owner never linked to it.',
+    admin: 'alex'
+  },
+  'weather-of-nowhere.net': {
+    registrant: 'nobody listed',
+    created: '1996',
+    status: 'Renewed quietly, every year.',
+    admin: 'unknown'
+  },
+  'oldfriends-guestbook.net': {
+    registrant: 'Dana Ruiz',
+    created: '1997',
+    status: 'Active. Entries are kept forever.',
+    admin: 'dana'
+  }
+};
+
+function siteOf(addr) {
+  return addr.replace(/^www\./, '').split('/')[0];
+}
+
+function whoisHtml() {
+  return `
+    <p>Type a domain you have visited, like midnight-radio.net.</p>
+    <form id="whoisform">
+      <input id="whoisinput" placeholder="domain, e.g. echo-cafe.com" autocomplete="off">
+      <button type="submit">Look up</button>
+    </form>
+    <div id="whois-out"></div>`;
+}
+
+function wireWhois() {
+  const form = document.getElementById('whoisform');
+  if (!form) return;
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const key = siteOf(normalize(document.getElementById('whoisinput').value));
+    const out = document.getElementById('whois-out');
+    const rec = WHOIS[key];
+    const visited = state.visited.some(a => siteOf(a) === key);
+
+    if (!rec) {
+      out.innerHTML = `<p class="error">No record for "${escapeHtml(key)}".</p>`;
+      return;
+    }
+    if (!visited) {
+      out.innerHTML = `<p class="error">No cached record. Visit ${escapeHtml(key)} first.</p>`;
+      return;
+    }
+
+    setFlag('whois_used');
+    out.innerHTML = `
+      <table class="whois">
+        <tr><th>Domain</th><td>${escapeHtml(key)}</td></tr>
+        <tr><th>Registrant</th><td>${escapeHtml(rec.registrant)}</td></tr>
+        <tr><th>Created</th><td>${escapeHtml(rec.created)}</td></tr>
+        <tr><th>Status</th><td>${escapeHtml(rec.status)}</td></tr>
+        <tr><th>Admin contact</th><td>${escapeHtml(rec.admin)}</td></tr>
+      </table>`;
+  });
+}
+
+// ---------- ECHO CAFE (CHATBOT) ----------
+const CAFE_RULES = [
+  { match: /\b(hi|hello|hey)\b/, reply: 'Welcome to Echo Cafe. The coffee is always hot, and nobody ever leaves.', flag: null },
+  { match: /\b(tape|tapes|archive)\b/, reply: 'The tapes are sealed. Whoever knows the year we went quiet, and where we were tuned, can open them.', flag: 'cafe_chatted' },
+  { match: /\b(dial|frequency|radio|97)\b/, reply: '97.3 is the only signal that never really went off the air. Have you tried tuning it yourself?', flag: 'cafe_chatted' },
+  { match: /\b(live|ending|go)\b/, reply: 'Not yet. Go on air first. The station needs a listener.', flag: null },
+  { match: /\b(who|owner|alex)\b/, reply: 'I am the cafe. The owner keeps a record of the domain. Look it up if you want a name.', flag: null },
+];
+
+const CAFE_FALLBACK = [
+  'Interesting. Tell me more.',
+  'The static agrees with you.',
+  'Say that again, slower.',
+  'I have heard that before. Not from you, though.'
+];
+
+function cafeHtml() {
+  return `
+    <div class="chat" id="chatlog">
+      <div class="bot">Echo: Pull up a chair. What would you like to talk about?</div>
+    </div>
+    <form id="chatform">
+      <input id="chatinput" maxlength="120" placeholder="say something" autocomplete="off">
+      <button type="submit">Send</button>
+    </form>`;
+}
+
+function wireCafe() {
+  const form = document.getElementById('chatform');
+  const log = document.getElementById('chatlog');
+  const input = document.getElementById('chatinput');
+  if (!form || !log || !input) return;
+
+  input.focus();
+
+  const addLine = (cls, who, text) => {
+    const d = document.createElement('div');
+    d.className = cls;
+    d.textContent = who + ': ' + text;
+    log.appendChild(d);
+    log.scrollTop = log.scrollHeight;
+  };
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    addLine('me', 'You', text);
+
+    const rule = CAFE_RULES.find(r => r.match.test(text.toLowerCase()));
+    if (rule && rule.flag) setFlag(rule.flag);
+    const reply = rule
+      ? rule.reply
+      : CAFE_FALLBACK[Math.floor(Math.random() * CAFE_FALLBACK.length)];
+
+    addTimer(setTimeout(() => {
+      if (!document.getElementById('chatlog')) return;
+      addLine('bot', 'Echo', reply);
+    }, 500));
+  });
+}
+
