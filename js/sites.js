@@ -1,22 +1,3 @@
-// ============================================================
-// sites.js: every page on the fictional internet
-//
-// Fields for each page:
-//   site      name shown at the top of the page
-//   title     used in bookmarks, search, history, and tabs
-//   html      page content (links use data-go="address")
-//   type      special pages: tuner, whois, cafe, guestbook,
-//             thread, history, achievements
-//   when      a flag name, or a list of flag names, that must all be set
-//   setsFlag  flag set when the page is opened
-//   lock      password gate: { flag, password, prompt }
-//   hours     [from, to] local hours the page works, 24-hour clock
-//   ending    true for the final page
-//
-// Addresses that are missing or still locked show the dead page.
-// To add a page, copy any block, give it a new address, and link to it.
-// ============================================================
-
 const PAGES = {
 
   // ---------- START & SYSTEM PAGES ----------
@@ -120,7 +101,7 @@ const PAGES = {
     `
   },
 
-  // ---------- DEADBOARDS (FORUM) ----------
+  // ---------- FORUMS ----------
   'www.deadboards.net': {
     site: 'DeadBoards', title: 'DeadBoards',
     html: `
@@ -141,8 +122,8 @@ const PAGES = {
     setsFlag: 'read_thread',
     html: `
       <h1>Has anyone seen midnight radio go dark?</h1>
-      <div class="post"><b>tuner_kid</b>: My dad says it went silent in 1998 and never came back. But the frequency still buzzes at night.</div>
-      <div class="post"><b>wren_77</b>: I tried the archive. It wants a code. Not random. It's the year the station stopped, then the frequency, no spaces.</div>
+      <div class="post"><b>guac:)_13</b>: My dad says it went silent in 1998 and never came back. But the frequency still buzzes at night.</div>
+      <div class="post"><b>jonny_15</b>: I tried the archive. It wants a code. Not random. It's the year the station stopped, then the frequency, no spaces.</div>
       <div class="post"><b>ghost_user_4471</b>: I tried that. It didn't work for me. Try again.</div>
       <div class="post"><b>wren_77</b>: did you use the frequency with the dot?</div>
       <div class="post"><b>ghost_user_4471</b>: thanks, wren. you are very helpful. we are all very helpful here.</div>
@@ -156,8 +137,8 @@ const PAGES = {
     html: `
       <h1>Is the cafe still open?</h1>
       <div class="post"><b>cafe_fan</b>: I went in last week and the bot knew my name. I never told it my name.</div>
-      <div class="post"><b>wren_77</b>: It learns what you type. Don't say the tape word if you want to leave.</div>
-      <div class="post"><b>tuner_kid</b>: The owner's name is on the whois. Nobody reads it, which is why it still works.</div>
+      <div class="post"><b>jonny_15</b>: It learns what you type. Don't say the tape word if you want to leave.</div>
+      <div class="post"><b>guac_13</b>: The owner's name is on the whois. Nobody reads it, which is why it still works.</div>
       <p><a data-go="www.deadboards.net">Back to the boards</a></p>
     `
   },
@@ -251,8 +232,8 @@ const PAGES = {
       <h1>Admin</h1>
       <p>Access log, last 3 visitors:</p>
       <ul>
-        <li>wren_77 : 1998-09-14</li>
-        <li>tuner_kid : 2003-06-02</li>
+        <li>jonny_15 : 1998-09-14</li>
+        <li>guac_13 : 2003-06-02</li>
         <li>UNKNOWN : today, logged in again</li>
       </ul>
       <p><i>Nobody should be able to see this page. It is not linked anywhere.</i></p>
