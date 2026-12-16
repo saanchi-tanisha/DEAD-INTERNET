@@ -1,7 +1,3 @@
-// ============================================================
-// main.js: buttons, keyboard shortcuts, sound, and startup
-// ============================================================
-
 function tickClock() {
   const clock = document.getElementById('clock');
   clock.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -34,7 +30,6 @@ function savePage() {
 function init() {
   load();
 
-  // Every link with data-go opens in the current tab
   document.addEventListener('click', e => {
     const link = e.target.closest('[data-go]');
     if (link) {
@@ -65,7 +60,7 @@ function init() {
     if (e.key === 'Enter') runSearch(searchBox.value);
   });
 
-  // Keyboard shortcuts (Alt combos avoid the browser's own shortcuts)
+  // Keyboard shortcuts 
   document.addEventListener('keydown', e => {
     const k = e.key.toLowerCase();
     const typing = ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName);
