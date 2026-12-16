@@ -1,7 +1,14 @@
+// ============================================================
+// apps.js: the interactive pages (radio tuner, whois, chat cafe,
+// guestbook, forum threads, history, achievements)
+// ============================================================
+
+// ---------- RADIO TUNER ----------
+// Dial values are tenths of a MHz: 973 = 97.3 MHz
 const TUNER_MIN = 880;
 const TUNER_MAX = 1080;
 const TUNER_TARGET = 973;
-const TUNER_LOCK_RANGE = 3;   
+const TUNER_LOCK_RANGE = 3;   // within 0.3 MHz locks the signal
 
 const TUNER_BROADCAST = [
   'Midnight Radio, 97.3. Good evening.',
@@ -36,9 +43,9 @@ function wireTuner() {
   const W = canvas.width;
   const H = canvas.height;
 
-  let intensity = 1;
+  let intensity = 1;     // 1 = pure static, 0 = clear
   let locked = false;
-  let revealed = false;  
+  let revealed = false;  // the broadcast only plays once per visit
   let t = 0;
 
   const paint = () => {
@@ -108,7 +115,7 @@ function wireTuner() {
   addTimer(setInterval(paint, 60));
 }
 
-// ---------- WHOIS ----------
+// ---------- WHOIS LOOKUP ----------
 const WHOIS = {
   'midnight-radio.net': {
     registrant: 'M. Vance',
@@ -194,7 +201,7 @@ function wireWhois() {
   });
 }
 
-// ---------- ECHO CAFE ----------
+// ---------- ECHO CAFE (CHATBOT) ----------
 const CAFE_RULES = [
   { match: /\b(hi|hello|hey)\b/, reply: 'Welcome to Echo Cafe. The coffee is always hot, and nobody ever leaves.', flag: null },
   { match: /\b(tape|tapes|archive)\b/, reply: 'The tapes are sealed. Whoever knows the year we went quiet, and where we were tuned, can open them.', flag: 'cafe_chatted' },
@@ -303,7 +310,7 @@ function wireGuestbook() {
   });
 }
 
-// ---------- FORUM THREADS----------
+// ---------- FORUM THREADS (replies saved in the browser) ----------
 const GHOST_REPLIES = [
   'you are not the first to say that.',
   'we all tried that. we all got the same answer.',
@@ -344,6 +351,7 @@ function wireThread(addr) {
     beep(700, 0.06);
     draw(addr);
 
+    // A forum regular answers a moment later, if you're still on this page
     addTimer(setTimeout(() => {
       if (currentTab().addr !== addr) return;
       const reply = GHOST_REPLIES[msg.length % GHOST_REPLIES.length];

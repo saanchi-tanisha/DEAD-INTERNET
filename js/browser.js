@@ -1,3 +1,7 @@
+// ============================================================
+// browser.js: tabs, navigation, drawing pages, search, bookmarks
+// ============================================================
+
 const HOME = 'www.deadinternet.home';
 
 const viewport = document.getElementById('viewport');
@@ -13,8 +17,8 @@ const tabsBox = document.getElementById('tabs');
 const MAX_TABS = 8;
 const tabs = [newTabObject()];
 let activeTab = 0;
-let renderToken = 0;  
-let pageTimers = [];   // timers owned by the page on screen 
+let renderToken = 0;   // stops a slow page load from overwriting a newer one
+let pageTimers = [];   // timers owned by the page on screen (cleared on every draw)
 
 function newTabObject() {
   return { stack: [], index: -1, addr: '' };
@@ -59,7 +63,7 @@ function beep(freq = 880, dur = 0.05, vol = 0.04) {
     osc.start();
     osc.stop(ac.currentTime + dur);
   } catch (err) {
-    
+    // no sound is fine
   }
 }
 
@@ -224,7 +228,7 @@ function updateButtons() {
   starBtn.textContent = tb.addr && isBookmarked(tb.addr) ? '★' : '☆';
 }
 
-// ------- drawing -------
+// ---------- drawing ----------
 function draw(addr) {
   clearPageTimers();
   const page = PAGES[addr];
@@ -239,6 +243,7 @@ function draw(addr) {
   refreshPanels();
 }
 
+// Each special page type builds its own body. Plain pages just use their html.
 function renderBody(addr, page) {
   switch (page.type) {
     case 'tuner':        return page.html + tunerHtml();
@@ -252,6 +257,7 @@ function renderBody(addr, page) {
   }
 }
 
+// Attach the buttons and inputs for special pages after they are drawn
 function wirePage(addr, page) {
   switch (page.type) {
     case 'tuner':     wireTuner(); break;
@@ -318,7 +324,7 @@ function showLock(addr, page) {
   });
 }
 
-// ---------- search ----------
+// ---------- search (only finds pages you have visited) ----------
 function runSearch(query) {
   const q = query.trim().toLowerCase();
   if (!q) return;
