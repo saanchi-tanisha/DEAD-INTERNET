@@ -18,7 +18,7 @@ const MAX_TABS = 8;
 const tabs = [newTabObject()];
 let activeTab = 0;
 let renderToken = 0;   // stops a slow page load from overwriting a newer one
-let pageTimers = [];   // timers owned by the page on screen (cleared on every draw)
+let pageTimers = [];   // timers owned by the page on screen
 
 function newTabObject() {
   return { stack: [], index: -1, addr: '' };
@@ -243,7 +243,7 @@ function draw(addr) {
   refreshPanels();
 }
 
-// Each special page type builds its own body. Plain pages just use their html.
+// Special page types build their own body. Plain pages just use their html.
 function renderBody(addr, page) {
   switch (page.type) {
     case 'tuner':        return page.html + tunerHtml();
@@ -257,7 +257,7 @@ function renderBody(addr, page) {
   }
 }
 
-// Attach the buttons and inputs for special pages after they are drawn
+// Attach buttons and inputs for special pages after they are drawn
 function wirePage(addr, page) {
   switch (page.type) {
     case 'tuner':     wireTuner(); break;
