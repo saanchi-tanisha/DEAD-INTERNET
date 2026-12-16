@@ -77,16 +77,52 @@ function wireTuner() {
     }
   };
 
+  // Plays one voice clip, then calls done(). If the clip is missing or
+  // sound is off, it waits a few seconds so the text still reads at a steady pace.
+  const playLine = (n, done) => {
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      done();
+    };
+    const fallback = () => addTimer(setTimeout(finish, 2500));
+
+    if (!soundOn()) {
+      fallback();
+      return;
+    }
+
+    stopClip();
+    const clip = new Audio('sounds/broadcast_' + n + '.mp3');
+    window.currentClip = clip;
+    clip.addEventListener('ended', finish);
+    clip.addEventListener('error', fallback);
+    clip.play().catch(fallback);
+  };
+
+  // Shows each broadcast line as its clip plays
   const reveal = () => {
     if (revealed) return;
     revealed = true;
-    TUNER_BROADCAST.forEach((line, i) => {
-      addTimer(setTimeout(() => {
-        const p = document.createElement('p');
-        p.textContent = line;
-        broadcastEl.appendChild(p);
-      }, 900 * (i + 1)));
-    });
+    let i = 0;
+
+    const nextLine = () => {
+      if (i >= TUNER_BROADCAST.length) {
+        const end = document.createElement('p');
+        end.textContent = '— signal ends —';
+        broadcastEl.appendChild(end);
+        return;
+      }
+      const p = document.createElement('p');
+      p.textContent = TUNER_BROADCAST[i];
+      broadcastEl.appendChild(p);
+      const n = i + 1;
+      i++;
+      playLine(n, nextLine);
+    };
+
+    nextLine();
   };
 
   const update = () => {
@@ -389,4 +425,102 @@ function achievementsHtml() {
   }).join('');
 
   return `<p>${got} / ${ids.length} unlocked</p>${rows}`;
+}
+
+// ---------- AUDIO HELPERS ----------
+function stopClip() {
+  if (window.currentClip) {
+    window.currentClip.pause();
+    window.currentClip = null;
+  }
+}
+
+// ---------- PROGRESS REPORT ----------
+function buildReport() {
+  const achIds = Object.keys(ACHIEVEMENTS);
+  const got = achIds.filter(id => state.achievements[id]);
+  const total = Object.keys(PAGES).length;
+  const found = state.visited.filter(a => PAGES[a]).length;
+
+  const clues = [
+    ['Found the station', hasFlag('visited_radio')],
+    ['Tuned the dial to 97.3', hasFlag('tuned_in')],
+    ['Read the forgotten broadcast', hasFlag('knows_archive')],
+    ['Read the forum thread', hasFlag('read_thread')],
+    ['Opened the Signal Archive', hasFlag('archive_open')],
+    ['Heard Tape 04', hasFlag('found_tape')],
+    ['Reached the live station', hasFlag('ending')]
+  ];
+
+  let rank;
+  if (got.length >= 9) rank = 'LEGEND OF THE DEAD WEB';
+  else if (got.length >= 6) rank = 'SIGNAL KEEPER';
+  else if (got.length >= 3) rank = 'LISTENER';
+  else rank = 'DRIFTER';
+
+  return {
+    achIds,
+    got,
+    total,
+    found,
+    clues,
+    clueDone: clues.filter(c => c[1]).length,
+    rank,
+    dead: state.deadHits
+  };
+}
+
+function reportText() {
+  const r = buildReport();
+  return [
+    'DEAD INTERNET: my report',
+    'Rank: ' + r.rank,
+    'Achievements: ' + r.got.length + ' / ' + r.achIds.length,
+    'Story beats: ' + r.clueDone + ' / ' + r.clues.length,
+    'Pages found: ' + r.found + ' / ' + r.total,
+    'Dead links hit: ' + r.dead
+  ].join('\n');
+}
+
+function endingHtml() {
+  const r = buildReport();
+
+  const clueRows = r.clues.map(c =>
+    `<li>${c[1] ? '✔' : '✘'} ${escapeHtml(c[0])}</li>`
+  ).join('');
+
+  const achRows = r.achIds.map(id => {
+    const ok = !!state.achievements[id];
+    return `<li>${ok ? '★ ' + escapeHtml(ACHIEVEMENTS[id].title) : '☐ ???'}</li>`;
+  }).join('');
+
+  return `
+    <div class="ending">
+      <h2>SIGNAL COMPLETE</h2>
+      <p class="rank">${r.rank}</p>
+      <p>${r.got.length} / ${r.achIds.length} achievements &middot;
+         ${r.clueDone} / ${r.clues.length} story beats &middot;
+         ${r.found} / ${r.total} pages found &middot;
+         ${r.dead} dead links hit</p>
+      <h3>Story</h3>
+      <ul>${clueRows}</ul>
+      <h3>Achievements</h3>
+      <ul>${achRows}</ul>
+      <p>The station went dark a long time ago. You found where it went, and you turned it back on. Somewhere, someone is still listening.</p>
+      <button id="copyreport">Copy my report</button>
+      <p id="copystatus"><i>To play again, press "Erase this internet" in the sidebar.</i></p>
+    </div>`;
+}
+
+function wireEnding() {
+  const btn = document.getElementById('copyreport');
+  const msg = document.getElementById('copystatus');
+  if (!btn) return;
+
+  btn.addEventListener('click', () => {
+    navigator.clipboard.writeText(reportText()).then(
+      () => { msg.textContent = 'Report copied. Paste it anywhere you like.'; },
+      () => { msg.textContent = 'Could not copy. Select the text above instead.'; }
+    );
+  });
 }

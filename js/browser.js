@@ -81,6 +81,7 @@ function addTimer(id) {
 }
 
 function clearPageTimers() {
+  stopClip();
   pageTimers.forEach(id => { clearInterval(id); clearTimeout(id); });
   pageTimers = [];
 }
@@ -253,6 +254,7 @@ function renderBody(addr, page) {
     case 'thread':       return threadHtml(addr, page);
     case 'history':      return page.html + historyHtml();
     case 'achievements': return page.html + achievementsHtml();
+    case 'ending':       return page.html + endingHtml();
     default:             return page.html;
   }
 }
@@ -265,6 +267,7 @@ function wirePage(addr, page) {
     case 'cafe':      wireCafe(); break;
     case 'guestbook': wireGuestbook(); break;
     case 'thread':    wireThread(addr); break;
+    case 'ending':    wireEnding(); break;
   }
 }
 
