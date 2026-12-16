@@ -1,10 +1,3 @@
-// ============================================================
-// apps.js: the interactive pages (radio tuner, whois, chat cafe,
-// guestbook, forum threads, history, achievements)
-// ============================================================
-
-// ---------- RADIO TUNER ----------
-// Dial values are tenths of a MHz: 973 = 97.3 MHz
 const TUNER_MIN = 880;
 const TUNER_MAX = 1080;
 const TUNER_TARGET = 973;
@@ -43,7 +36,7 @@ function wireTuner() {
   const W = canvas.width;
   const H = canvas.height;
 
-  let intensity = 1;     // 1 = pure static, 0 = clear
+  let intensity = 1;    
   let locked = false;
   let revealed = false;  // the broadcast only plays once per visit
   let t = 0;
@@ -77,8 +70,6 @@ function wireTuner() {
     }
   };
 
-  // Plays one voice clip, then calls done(). If the clip is missing or
-  // sound is off, it waits a few seconds so the text still reads at a steady pace.
   const playLine = (n, done) => {
     let finished = false;
     const finish = () => {
@@ -346,7 +337,7 @@ function wireGuestbook() {
   });
 }
 
-// ---------- FORUM THREADS (replies saved in the browser) ----------
+// ---------- FORUM THREADS ----------
 const GHOST_REPLIES = [
   'you are not the first to say that.',
   'we all tried that. we all got the same answer.',
@@ -387,7 +378,6 @@ function wireThread(addr) {
     beep(700, 0.06);
     draw(addr);
 
-    // A forum regular answers a moment later, if you're still on this page
     addTimer(setTimeout(() => {
       if (currentTab().addr !== addr) return;
       const reply = GHOST_REPLIES[msg.length % GHOST_REPLIES.length];
