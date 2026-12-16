@@ -1,7 +1,3 @@
-// ============================================================
-// state.js: everything the internet remembers about you
-// ============================================================
-
 const SAVE_KEY = 'dead-internet-save';
 const BOOKMARK_KEY = 'dead-internet-bookmarks';
 const GUESTBOOK_KEY = 'dead-internet-guestbook';
@@ -9,11 +5,11 @@ const POSTS_KEY = 'dead-internet-posts';
 const SOUND_KEY = 'dead-internet-sound';
 
 const state = {
-  flags: {},        // e.g. { visited_radio: true }
+  flags: {},        
   visited: [],      // addresses you have opened, no duplicates
-  history: [],      // every visit, newest last: { addr, time }
-  deadHits: 0,      // how many dead links you have hit
-  achievements: {}, // e.g. { radio: true }
+  history: [],      
+  deadHits: 0,      
+  achievements: {}, 
 };
 
 const ACHIEVEMENTS = {
@@ -29,7 +25,6 @@ const ACHIEVEMENTS = {
   ending:  { title: 'Tuned In',           desc: 'Reach Midnight Radio LIVE.' },
 };
 
-// Flags that unlock an achievement when they are set
 const FLAG_ACHIEVEMENT = {
   visited_radio: 'radio',
   tuned_in: 'tuned',
@@ -87,7 +82,7 @@ function markVisited(addr) {
   save();
 }
 
-// ---------- small JSON helpers ----------
+// ---------- JSON helpers ----------
 function readJSON(key, fallback) {
   try {
     const value = JSON.parse(localStorage.getItem(key));
@@ -133,7 +128,7 @@ function setSound(on) {
   localStorage.setItem(SOUND_KEY, on ? 'on' : 'off');
 }
 
-// Erase everything (sound setting is kept) and reload
+// Erase everything (sound setting is kept)
 function resetAll() {
   [SAVE_KEY, BOOKMARK_KEY, GUESTBOOK_KEY, POSTS_KEY].forEach(k => localStorage.removeItem(k));
   location.reload();
